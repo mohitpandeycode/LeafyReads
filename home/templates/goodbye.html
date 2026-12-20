@@ -1,0 +1,1030 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% load socialaccount %}
+{% load cloudinary %}
+
+{% block title %}Goodbye Messages | LeafyReads{% endblock title %}
+
+{% block social_tags %}
+<meta name="description" content="A collection of heartfelt farewell messages shared by the LeafyReads community.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+.notebook-banner {
+    width: 95% !important;
+    display: none !important;
+    position: absolute !important;
+    top: 0;
+}
+
+.notebook-page {
+    width: 95% !important;
+    display: none !important;
+}
+
+.dropdown-menu {
+    left: -28px !important;
+}
+
+.goodbye-page,
+.goodbye-page * {
+    box-sizing: border-box;
+}
+
+.goodbye-page {
+    --goodbye-page-bg: #f5f0e8;
+    --goodbye-page-glow: rgba(239, 217, 190, .62);
+    --goodbye-text: #30251e;
+    --goodbye-muted: #79695c;
+    --goodbye-accent: #9e3d32;
+    --goodbye-accent-strong: #a13c30;
+    --goodbye-accent-soft: rgba(158, 45, 36, .075);
+    --goodbye-border: rgba(135, 98, 63, .22);
+    --goodbye-card-bg: #f1e4cf;
+    --goodbye-card-top: #fff8e9;
+    --goodbye-card-bottom: #e8d5b8;
+    --goodbye-card-text: #46352a;
+    --goodbye-card-muted: #9b8673;
+    --goodbye-card-line: rgba(126, 103, 78, .14);
+    --goodbye-shadow: rgba(61, 42, 25, .075);
+    --goodbye-pagination-bg: #f5e9d8;
+
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    padding: 68px 22px 82px;
+    color: var(--goodbye-text);
+    font-family: 'DM Sans', sans-serif;
+    background:
+        radial-gradient(ellipse at 50% 0%, var(--goodbye-page-glow), transparent 58%),
+        var(--goodbye-page-bg);
+    transition: background .3s ease, color .3s ease;
+}
+
+.goodbye-container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+/* HEADER */
+.goodbye-header {
+    max-width: 720px;
+    margin: 0 auto 20px;
+    text-align: center;
+}
+
+.goodbye-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px;
+    color: var(--goodbye-accent);
+    background: var(--goodbye-accent-soft);
+    border: 1px solid rgba(158, 45, 36, .22);
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.goodbye-label::before,
+.goodbye-label::after {
+    content: "✳";
+    font-size: 10px;
+    opacity: .75;
+}
+
+.goodbye-header h1 {
+    margin: 18px 0 13px;
+    color: var(--goodbye-text);
+    font-family: 'Caveat', cursive;
+    font-size: clamp(45px, 7vw, 70px);
+    font-weight: 700;
+    letter-spacing: -.8px;
+    line-height: .98;
+}
+
+.goodbye-header h1 span {
+    position: relative;
+    display: inline-block;
+    color: var(--goodbye-accent-strong);
+}
+
+.goodbye-header h1 span::after {
+    content: "";
+    position: absolute;
+    left: 3%;
+    right: 1%;
+    bottom: 1px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .48;
+    transform: rotate(-1.4deg);
+}
+
+.goodbye-header p {
+    max-width: 560px;
+    margin: 0 auto;
+    color: var(--goodbye-muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.goodbye-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 23px;
+    padding: 10px 16px;
+    color: var(--goodbye-muted);
+    background: rgba(255, 255, 255, .48);
+    border: 1px solid var(--goodbye-border);
+    border-radius: 30px;
+    font-size: 11px;
+    box-shadow: 0 4px 14px var(--goodbye-shadow);
+    backdrop-filter: blur(5px);
+}
+
+.goodbye-count strong {
+    color: var(--goodbye-accent-strong);
+    font-size: 13px;
+}
+
+.count-heart {
+    color: var(--goodbye-accent);
+    font-size: 16px;
+}
+
+/* DIVIDER */
+.goodbye-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto;
+    color: var(--goodbye-accent);
+    font-family: 'Caveat', cursive;
+    font-size: 23px;
+}
+
+section {
+    padding: 2rem 0 !important;
+}
+
+.goodbye-divider::before,
+.goodbye-divider::after {
+    content: "";
+    display: block;
+    width: 68px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(158, 45, 36, .4));
+}
+
+.goodbye-divider::after {
+    transform: scaleX(-1);
+}
+
+/* CARD GRID */
+.goodbye-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 27px;
+}
+
+/* CARD */
+.goodbye-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 278px;
+    padding: 31px 27px 23px;
+    overflow: hidden;
+    isolation: isolate;
+
+    background-color: var(--goodbye-card-bg);
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 31px,
+            var(--goodbye-card-line) 32px
+        ),
+        radial-gradient(
+            ellipse at top left,
+            var(--goodbye-card-top),
+            var(--goodbye-card-bg) 70%,
+            var(--goodbye-card-bottom)
+        );
+
+    border: 1px solid var(--goodbye-border);
+
+    box-shadow:
+        0 9px 24px var(--goodbye-shadow),
+        0 2px 5px rgba(40, 25, 15, .035);
+
+    /* FLOATING ANIMATION */
+    animation: goodbyeFloat 4s ease-in-out infinite;
+
+    will-change: transform;
+
+    transition: box-shadow .28s ease, border-color .28s ease;
+}
+
+/* DIFFERENT ROTATIONS AND FLOATING TIMINGS */
+.goodbye-card:nth-child(6n + 1) {
+    --card-rotation: -0.65deg;
+    animation-delay: 0s;
+}
+
+.goodbye-card:nth-child(6n + 2) {
+    --card-rotation: 0.55deg;
+    animation-delay: -0.7s;
+}
+
+.goodbye-card:nth-child(6n + 3) {
+    --card-rotation: -0.2deg;
+    animation-delay: -1.4s;
+}
+
+.goodbye-card:nth-child(6n + 4) {
+    --card-rotation: 0.4deg;
+    animation-delay: -2.1s;
+}
+
+.goodbye-card:nth-child(6n + 5) {
+    --card-rotation: -0.5deg;
+    animation-delay: -2.8s;
+}
+
+.goodbye-card:nth-child(6n) {
+    --card-rotation: 0.2deg;
+    animation-delay: -1.8s;
+}
+
+/* ACTUAL FLOATING MOVEMENT */
+@keyframes goodbyeFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(var(--card-rotation, 0deg));
+    }
+
+    50% {
+        transform: translateY(-9px) rotate(var(--card-rotation, 0deg));
+    }
+}
+
+/* HOVER */
+.goodbye-card:hover {
+    z-index: 2;
+    animation-play-state: paused;
+    transform: translateY(-5px) rotate(0deg);
+    box-shadow:
+        0 18px 34px rgba(61, 42, 25, .14),
+        0 4px 10px rgba(61, 42, 25, .06);
+}
+
+/* NOTEBOOK MARGIN */
+.goodbye-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 17px;
+    width: 1px;
+    background: rgba(158, 45, 36, .18);
+}
+
+.goodbye-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, .62);
+}
+
+/* TAPE */
+.goodbye-tape {
+    position: absolute;
+    z-index: 2;
+    top: -2px;
+    left: 50%;
+    width: 69px;
+    height: 16px;
+    background: rgba(190, 144, 94, .2);
+    transform: translateX(-50%) rotate(-2deg);
+    box-shadow: 0 1px 2px rgba(70, 45, 20, .04);
+}
+
+/* CARD TOP */
+.goodbye-card-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.goodbye-card-label {
+    color: var(--goodbye-accent);
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.goodbye-card-heart {
+    color: var(--goodbye-accent);
+    font-size: 21px;
+    line-height: 1;
+    transition: transform .25s ease;
+}
+
+.goodbye-card:hover .goodbye-card-heart {
+    transform: scale(1.2) rotate(-10deg);
+}
+
+/* RATING */
+.goodbye-rating {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 15px;
+    color: #b2643c;
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+.goodbye-rating .empty-star {
+    color: #cbbca4;
+}
+
+/* MESSAGE */
+.goodbye-message {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    margin: 0 0 23px;
+    color: var(--goodbye-card-text);
+    font-family: 'Caveat', cursive;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.goodbye-message br + br {
+    display: block;
+    content: "";
+    margin-top: 5px;
+}
+
+/* FOOTER */
+.goodbye-card-footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(132, 94, 61, .34);
+}
+
+.goodbye-author {
+    min-width: 0;
+}
+
+.goodbye-author small {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--goodbye-card-muted);
+    font-size: 9px;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.goodbye-author strong {
+    display: block;
+    color: #83382d;
+    font-family: 'Caveat', cursive;
+    font-size: 23px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.goodbye-date {
+    flex-shrink: 0;
+    color: var(--goodbye-card-muted);
+    font-size: 10px;
+    text-align: right;
+}
+
+.goodbye-date span {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--goodbye-accent);
+    font-size: 14px;
+}
+
+/* EMPTY STATE */
+.goodbye-empty {
+    max-width: 590px;
+    margin: 25px auto 0;
+    padding: 65px 26px;
+    text-align: center;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 31px,
+            var(--goodbye-card-line) 32px
+        ),
+        var(--goodbye-card-bg);
+    border: 1px solid var(--goodbye-border);
+    box-shadow: 0 9px 24px var(--goodbye-shadow);
+}
+
+.goodbye-empty-heart {
+    color: var(--goodbye-accent);
+    font-family: 'Caveat', cursive;
+    font-size: 60px;
+    line-height: 1;
+}
+
+.goodbye-empty h2 {
+    margin: 10px 0;
+    color: var(--goodbye-text);
+    font-family: 'Caveat', cursive;
+    font-size: 36px;
+}
+
+.goodbye-empty p {
+    max-width: 390px;
+    margin: 0 auto;
+    color: var(--goodbye-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* PAGINATION */
+.goodbye-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 53px;
+}
+
+.goodbye-pagination a,
+.goodbye-pagination span {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    color: var(--goodbye-accent);
+    background: var(--goodbye-pagination-bg);
+    border: 1px solid rgba(158, 45, 36, .22);
+    border-radius: 5px;
+    font-size: 12px;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.goodbye-pagination a:hover {
+    color: #fff8ed;
+    background: #8f3027;
+    border-color: #8f3027;
+    transform: translateY(-2px);
+}
+
+.goodbye-pagination .current {
+    color: #fff8ed;
+    background: #9e2d24;
+    border-color: #9e2d24;
+    box-shadow: 0 4px 10px rgba(158, 45, 36, .2);
+}
+
+/* BOTTOM FOOTER */
+.goodbye-bottom {
+    margin-top: 74px;
+    text-align: center;
+}
+
+.goodbye-bottom .heart {
+    display: block;
+    color: var(--goodbye-accent);
+    font-size: 25px;
+}
+
+.goodbye-bottom p {
+    margin: 8px 0 19px;
+    color: var(--goodbye-muted);
+    font-family: 'Caveat', cursive;
+    font-size: 23px;
+}
+
+.back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    color: var(--goodbye-accent);
+    background: transparent;
+    border: 1px solid rgba(158, 45, 36, .38);
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.back-home:hover {
+    color: #fff;
+    background: #9e2d24;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+body.dark-mode .goodbye-page {
+    --goodbye-page-bg: #15191f;
+    --goodbye-page-glow: rgba(116, 67, 58, .19);
+    --goodbye-text: #f0e7dc;
+    --goodbye-muted: #b6a99c;
+    --goodbye-accent: #e19a82;
+    --goodbye-accent-strong: #edaa91;
+    --goodbye-accent-soft: rgba(225, 154, 130, .11);
+    --goodbye-border: rgba(205, 174, 148, .19);
+    --goodbye-card-bg: #292a2b;
+    --goodbye-card-top: #34302d;
+    --goodbye-card-bottom: #24272b;
+    --goodbye-card-text: #eee0d1;
+    --goodbye-card-muted: #b5a18e;
+    --goodbye-card-line: rgba(220, 195, 169, .10);
+    --goodbye-shadow: rgba(0, 0, 0, .24);
+    --goodbye-pagination-bg: #292a2b;
+
+    background:
+        radial-gradient(ellipse at 50% 0%, var(--goodbye-page-glow), transparent 58%),
+        var(--goodbye-page-bg);
+}
+
+body.dark-mode .goodbye-label {
+    color: #e7a18a;
+    background: rgba(225, 154, 130, .09);
+    border-color: rgba(225, 154, 130, .25);
+}
+
+body.dark-mode .goodbye-header h1 span {
+    color: #e6a18a;
+}
+
+body.dark-mode .goodbye-count {
+    color: #c7b6a5;
+    background: rgba(255, 255, 255, .045);
+    border-color: rgba(205, 174, 148, .18);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .13);
+}
+
+body.dark-mode .goodbye-count strong,
+body.dark-mode .count-heart,
+body.dark-mode .goodbye-divider {
+    color: #e5a08a;
+}
+
+body.dark-mode .goodbye-divider::before,
+body.dark-mode .goodbye-divider::after {
+    background: linear-gradient(90deg, transparent, rgba(225, 154, 130, .42));
+}
+
+body.dark-mode .goodbye-card {
+    background-color: #292a2b;
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 31px,
+            rgba(220, 195, 169, .10) 32px
+        ),
+        radial-gradient(
+            ellipse at top left,
+            #34302d,
+            #292a2b 70%,
+            #24272b
+        );
+    border-color: rgba(205, 174, 148, .2);
+    box-shadow:
+        0 10px 27px rgba(0, 0, 0, .25),
+        0 2px 5px rgba(0, 0, 0, .16);
+}
+
+body.dark-mode .goodbye-card:hover {
+    box-shadow:
+        0 18px 38px rgba(0, 0, 0, .34),
+        0 4px 10px rgba(0, 0, 0, .2);
+}
+
+body.dark-mode .goodbye-card::before {
+    background: rgba(220, 125, 112, .28);
+}
+
+body.dark-mode .goodbye-card::after {
+    background: rgba(255, 255, 255, .055);
+}
+
+body.dark-mode .goodbye-tape {
+    background: rgba(202, 157, 115, .17);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+
+body.dark-mode .goodbye-card-label,
+body.dark-mode .goodbye-card-heart,
+body.dark-mode .goodbye-author strong,
+body.dark-mode .goodbye-date span {
+    color: #e5a08a;
+}
+
+body.dark-mode .goodbye-rating {
+    color: #d99a62;
+}
+
+body.dark-mode .goodbye-rating .empty-star {
+    color: #665d53;
+}
+
+body.dark-mode .goodbye-card-footer {
+    border-top-color: rgba(205, 174, 148, .25);
+}
+
+body.dark-mode .goodbye-empty {
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 31px,
+            rgba(220, 195, 169, .10) 32px
+        ),
+        #292a2b;
+    border-color: rgba(205, 174, 148, .2);
+    box-shadow: 0 10px 27px rgba(0, 0, 0, .24);
+}
+
+body.dark-mode .goodbye-empty-heart {
+    color: #e5a08a;
+}
+
+body.dark-mode .goodbye-pagination a,
+body.dark-mode .goodbye-pagination span {
+    color: #e5aa93;
+    background: #292a2b;
+    border-color: rgba(225, 154, 130, .24);
+}
+
+body.dark-mode .goodbye-pagination a:hover,
+body.dark-mode .goodbye-pagination .current {
+    color: #241b18;
+    background: #e5a08a;
+    border-color: #e5a08a;
+}
+
+body.dark-mode .back-home {
+    color: #e5a08a;
+    border-color: rgba(225, 154, 130, .4);
+}
+
+body.dark-mode .back-home:hover {
+    color: #241b18;
+    background: #e5a08a;
+    border-color: #e5a08a;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 950px) {
+    .goodbye-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+}
+
+@media (max-width: 600px) {
+    .goodbye-page {
+        padding: 38px 12px 50px;
+    }
+
+    .goodbye-header {
+        margin-bottom: 28px;
+    }
+
+    .goodbye-header h1 {
+        font-size: clamp(38px, 9vw, 48px);
+    }
+
+    .goodbye-header p {
+        font-size: 12px;
+        line-height: 1.7;
+        padding: 0 5px;
+    }
+
+    .goodbye-label {
+        font-size: 9px;
+        padding: 7px 12px;
+        letter-spacing: 1.3px;
+    }
+
+    .goodbye-count {
+        margin-top: 17px;
+        padding: 8px 12px;
+        font-size: 10px;
+    }
+
+    .goodbye-divider {
+        font-size: 19px;
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .goodbye-divider::before,
+    .goodbye-divider::after {
+        width: 35px;
+    }
+
+    /* TWO CARDS PER ROW */
+    .goodbye-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px 12px;
+    }
+
+    .goodbye-card {
+        min-height: 230px;
+        padding: 25px 13px 15px;
+    }
+
+    .goodbye-card::before {
+        left: 8px;
+    }
+
+    .goodbye-tape {
+        width: 48px;
+        height: 12px;
+    }
+
+    .goodbye-card-top {
+        gap: 5px;
+        margin-bottom: 11px;
+    }
+
+    .goodbye-card-label {
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    .goodbye-card-heart {
+        font-size: 16px;
+    }
+
+    .goodbye-rating {
+        gap: 1px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+
+    .goodbye-message {
+        font-size: 17px;
+        line-height: 1.4;
+        margin-bottom: 16px;
+    }
+
+    .goodbye-card-footer {
+        gap: 5px;
+        padding-top: 9px;
+        flex-wrap: wrap;
+    }
+
+    .goodbye-author small {
+        font-size: 7px;
+        letter-spacing: .6px;
+    }
+
+    .goodbye-author strong {
+        font-size: 17px;
+        line-height: 1.2;
+    }
+
+    .goodbye-date {
+        font-size: 8px;
+    }
+
+    .goodbye-date span {
+        font-size: 11px;
+        margin-bottom: 1px;
+    }
+
+    .goodbye-pagination {
+        gap: 6px;
+        margin-top: 32px;
+    }
+
+    .goodbye-pagination a,
+    .goodbye-pagination span {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 9px;
+        font-size: 11px;
+    }
+
+    .goodbye-bottom {
+        margin-top: 45px;
+    }
+
+    .goodbye-bottom p {
+        font-size: 20px;
+    }
+
+    .back-home {
+        padding: 10px 17px;
+        font-size: 11px;
+    }
+
+    .goodbye-empty {
+        padding: 45px 18px;
+    }
+}
+
+/* EXTRA SMALL PHONES */
+@media (max-width: 380px) {
+    .goodbye-page {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .goodbye-grid {
+        gap: 12px 9px;
+    }
+
+    .goodbye-card {
+        padding: 24px 10px 13px;
+        min-height: 220px;
+    }
+
+    .goodbye-card-label {
+        font-size: 12px;
+    }
+
+    .goodbye-message {
+        font-size: 15px;
+        line-height: 1.4;
+    }
+
+    .goodbye-author strong {
+        font-size: 15px;
+    }
+
+    .goodbye-date {
+        font-size: 7px;
+    }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    .goodbye-card {
+        animation: none !important;
+        transform: none !important;
+        will-change: auto;
+    }
+
+    .goodbye-card-heart,
+    .goodbye-pagination a,
+    .back-home {
+        transition: none;
+    }
+}
+</style>
+{% endblock social_tags %}
+
+{% block body %}
+<main class="goodbye-page">
+    <div class="goodbye-container">
+
+        <!-- HEADER -->
+        <header class="goodbye-header">
+            <h1>Words we'll carry <span>with us.</span></h1>
+
+            <p>
+                Some journeys end, but the memories remain.
+                These are the kind words, little memories and messages
+                shared by everyone who was a part of our story.
+            </p>
+
+            <div class="goodbye-count">
+                <span class="count-heart">♡</span>
+                <strong>{{ total_messages }}</strong>
+                heartfelt messages shared
+            </div>
+        </header>
+
+        <div class="goodbye-divider">Little notes, lasting memories</div>
+
+        <!-- MESSAGE CARDS -->
+        {% if farewell_messages %}
+            <section class="goodbye-grid" aria-label="Farewell messages">
+                {% for card in farewell_messages %}
+                    <article class="goodbye-card">
+                        <div class="goodbye-tape" aria-hidden="true"></div>
+
+                        <div class="goodbye-card-top">
+                            <span class="goodbye-card-label">A note to remember</span>
+                            <span class="goodbye-card-heart" aria-hidden="true">♡</span>
+                        </div>
+
+                        <div class="goodbye-rating" aria-label="{{ card.rating }} out of 5 stars">
+                            {% for star in "12345" %}
+                                {% if forloop.counter <= card.rating %}
+                                    <span aria-hidden="true">★</span>
+                                {% else %}
+                                    <span class="empty-star" aria-hidden="true">★</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <p class="goodbye-message">“{{ card.message|linebreaksbr }}”</p>
+
+                        <div class="goodbye-card-footer">
+                            <div class="goodbye-author">
+                                <small>With love from</small>
+                                <strong>{{ card.name }}</strong>
+                            </div>
+
+                            <div class="goodbye-date">
+                                <span aria-hidden="true">♡</span>
+                                {{ card.created_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+
+            <!-- PAGINATION -->
+            {% if page_obj.has_other_pages %}
+                <nav class="goodbye-pagination" aria-label="Message pages">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page">←</a>
+                    {% endif %}
+
+                    {% for page_number in page_obj.paginator.page_range %}
+                        {% if page_obj.number == page_number %}
+                            <span class="current" aria-current="page">{{ page_number }}</span>
+                        {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
+                            <a href="?page={{ page_number }}" aria-label="Page {{ page_number }}">{{ page_number }}</a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" aria-label="Next page">→</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <!-- EMPTY STATE -->
+            <div class="goodbye-empty">
+                <div class="goodbye-empty-heart" aria-hidden="true">♡</div>
+                <h2>No notes just yet.</h2>
+                <p>
+                    This page is waiting for its first little message.
+                    Perhaps you could be the one to leave it.
+                </p>
+            </div>
+        {% endif %}
+
+        <!-- BOTTOM MESSAGE -->
+        <footer class="goodbye-bottom">
+            <span class="heart" aria-hidden="true">♡</span>
+            <p>Thank you for being a part of our story.</p>
+            <a href="{% url 'home' %}" class="back-home">Back to home</a>
+        </footer>
+
+    </div>
+</main>
+{% endblock body %}

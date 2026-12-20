@@ -10,7 +10,10 @@ from django.db.models.functions import Now, ExtractDay
 import json
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from .models import Feedback
+from .models import Feedback, FarewellMessage
+from django.db import DatabaseError
+from django.core.paginator import Paginator
+
 
 def home(request):
     # 1. Categories
@@ -107,3 +110,94 @@ def customLogout(request):
     logout(request)
     messages.success(request, "You have been logged out successfully.")
     return redirect("home")
+
+
+# farewall message form view 
+
+def goodbye_messages(request):
+
+    farewell_messages = FarewellMessage.objects.all().order_by(
+        "-created_at"
+    )
+
+    paginator = Paginator(farewell_messages, 30)
+
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    return render(
+        request,
+        "goodbye.html",
+        {
+            "page_obj": page_obj,
+            "farewell_messages": page_obj.object_list,
+            "total_messages": paginator.count,
+        }
+    )
+
+@require_POST
+def submit_farewell_message(request):
+
+    name = request.POST.get("name", "").strip()
+    rating_value = request.POST.get("rating", "").strip()
+    message = request.POST.get("message", "").strip()
+
+    # Validate name
+    if not name:
+        return JsonResponse({
+            "success": False,
+            "message": "Please enter your name."
+        }, status=400)
+
+    if len(name) > 100:
+        return JsonResponse({
+            "success": False,
+            "message": "Your name must be within 100 characters."
+        }, status=400)
+
+    # Validate rating
+    try:
+        rating = int(rating_value)
+    except (ValueError, TypeError):
+        return JsonResponse({
+            "success": False,
+            "message": "Please select your experience rating."
+        }, status=400)
+
+    if rating < 1 or rating > 5:
+        return JsonResponse({
+            "success": False,
+            "message": "Please select a rating between 1 and 5."
+        }, status=400)
+
+    # Validate message
+    if not message:
+        return JsonResponse({
+            "success": False,
+            "message": "Please write your final message."
+        }, status=400)
+
+    if len(message) > 2000:
+        return JsonResponse({
+            "success": False,
+            "message": "Your message cannot exceed 2000 characters."
+        }, status=400)
+
+    # Save to database
+    try:
+        farewell = FarewellMessage.objects.create(
+            name=name,
+            rating=rating,
+            message=message
+        )
+
+    except DatabaseError:
+        return JsonResponse({
+            "success": False,
+            "message": "Something went wrong while saving your message. Please try again."
+        }, status=500)
+
+    return JsonResponse({
+        "success": True,
+        "message": "Your message has been saved. Thank you for being a part of our journey!",
+        "id": farewell.id
+    }, status=201)

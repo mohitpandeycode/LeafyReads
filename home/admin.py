@@ -1,6 +1,6 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
-from home.models import Notification,Feedback
+from home.models import Notification,Feedback, FarewellMessage
 
 # Register your models here.
 
@@ -13,3 +13,14 @@ class NotificationAdmin(ModelAdmin):
 class FeedbackAdmin(ModelAdmin):
     list_display = ('user', 'feedback_type','message')
     list_filter = ('feedback_type',)
+
+
+@admin.register(FarewellMessage)
+class FarewellMessageAdmin(ModelAdmin):
+    list_display = ('name', 'rating', 'created_at')
+    search_fields = ('name', 'message')
+    list_filter = ('rating', 'created_at')
+    ordering = ('-created_at',)
+    
+    
+    

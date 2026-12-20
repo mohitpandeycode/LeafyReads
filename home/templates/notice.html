@@ -1,0 +1,1461 @@
+<div class="notebook-banner" role="region" aria-label="Closing Announcement">
+
+  <svg class="notebook-svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <clipPath id="realisticPageStrip" clipPathUnits="objectBoundingBox">
+        <path d="
+          M 0,0
+          L 1,0
+          L 1,0.84
+          C 0.945,0.825 0.905,0.975 0.84,0.955
+          C 0.775,0.935 0.74,0.805 0.675,0.825
+          C 0.61,0.845 0.575,0.985 0.505,0.96
+          C 0.435,0.935 0.395,0.795 0.325,0.83
+          C 0.255,0.865 0.215,0.99 0.145,0.95
+          C 0.085,0.915 0.045,0.845 0,0.875
+          Z
+        " />
+      </clipPath>
+
+      <filter id="realisticPaperGrain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="4" seed="14" stitchTiles="stitch"
+          result="noise" />
+        <feColorMatrix type="matrix" values="
+            0.22 0 0 0 0.20
+            0 0.18 0 0 0.15
+            0 0 0.14 0 0.10
+            0 0 0 0.11 0
+          " in="noise" result="grain" />
+        <feComposite operator="in" in="grain" in2="SourceGraphic" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="notebook-page">
+
+    <div class="paper-grain-layer" aria-hidden="true"></div>
+    <div class="paper-deckle-rim" aria-hidden="true"></div>
+
+    <!-- Left handwritten label -->
+    <div class="page-tag">
+      <svg class="doodle-heart" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+        <path
+          d="M18 29.2C18 29.2 3.8 20.3 3.8 10.5C3.8 6 7.4 2.9 11.5 2.9C14.3 2.9 16.7 4.4 18 6.8C19.3 4.4 21.7 2.9 24.5 2.9C28.6 2.9 32.2 6 32.2 10.5C32.2 20.3 18 29.2 18 29.2Z"
+          stroke="#9e2d24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M8.5 2.2L6.6 6.1M18 1V4.6M27.5 2.2L29.4 6.1" stroke="#9e2d24" stroke-width="1.9"
+          stroke-linecap="round" />
+      </svg>
+
+      <a class="tag-circle" href="{% url 'goodbye_messages' %}">
+<span >A Final Goodbye</span></a>
+    </div>
+
+    <!-- Continuously moving right-to-left message -->
+    <div class="page-marquee">
+      <div class="page-track">
+
+        <div class="page-stream">
+          <span class="ink-main">
+            We gave this everything we had, and now it’s time to say
+            <span class="ink-goodbye">goodbye.</span>
+          </span>
+
+          <span class="ink-divider">|</span>
+
+          <span class="ink-sub">
+            Without enough support to keep going,
+            <span class="ink-highlight">we’re closing at the end of this year.</span>
+          </span>
+
+          <span class="ink-divider">|</span>
+
+          <span class="ink-sub">
+            If we ever mattered to you, leave us a note before we go.
+          </span>
+
+          <span class="ink-divider">|</span>
+        </div>
+
+        <!-- Exact duplicate for seamless looping -->
+        <div class="page-stream" aria-hidden="true">
+          <span class="ink-main">
+            We gave this everything we had, and now it’s time to say
+            <span class="ink-goodbye">goodbye.</span>
+          </span>
+
+          <span class="ink-divider">|</span>
+
+          <span class="ink-sub">
+            Without enough support to keep going,
+            <span class="ink-highlight">we’re closing at the end of this year.</span>
+          </span>
+
+          <span class="ink-divider">|</span>
+
+          <span class="ink-sub">
+            If we ever mattered to you, leave us a note before we go.
+          </span>
+
+          <span class="ink-divider">|</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Hand-drawn CTA: now opens the form -->
+    <a href="#contact" class="page-cta" id="openMessageForm" aria-haspopup="dialog"
+      aria-controls="farewellMessageModal">
+      <span>Share your message</span>
+      <span class="cta-arrow" aria-hidden="true">→</span>
+    </a>
+
+  </div>
+</div>
+
+
+<!-- =========================================
+     FAREWELL MESSAGE POPUP
+========================================= -->
+
+<div class="farewell-modal" id="farewellMessageModal" aria-hidden="true">
+
+  <div class="farewell-modal-backdrop" data-close-modal></div>
+
+  <div class="farewell-modal-card" role="dialog" aria-modal="true" aria-labelledby="farewellFormTitle">
+
+    <!-- Close button -->
+    <button type="button" class="farewell-modal-close" aria-label="Close form" data-close-modal>
+      &times;
+    </button>
+
+    <!-- Decorative top -->
+    <div class="farewell-paper-heart" aria-hidden="true">♡</div>
+
+    <!-- Form heading -->
+    <div class="farewell-form-heading">
+
+      <span class="farewell-form-kicker">
+        Before we turn the last page...
+      </span>
+
+      <h2 id="farewellFormTitle">
+        Leave us a little note
+      </h2>
+
+      <p>
+        We may be saying goodbye, but the memories stay.
+        We'd love to know what this journey meant to you.
+      </p>
+
+      <div class="farewell-heading-line"></div>
+
+    </div>
+
+    <!-- Actual form -->
+    <form id="farewellMessageForm" method="POST" action="{% url 'submit_lastmessage' %}"
+      data-submit-url="{% url 'submit_lastmessage' %}">
+      {% csrf_token %}
+
+      <!-- Name -->
+      <div class="farewell-field">
+
+        <label for="farewellName">
+          <span class="field-number">01</span>
+          The name we know you by
+        </label>
+
+        <input type="text" id="farewellName" name="name" placeholder="What should we call you?" maxlength="100"
+          autocomplete="name" required />
+
+      </div>
+
+
+      <!-- Rating -->
+      <fieldset class="farewell-field farewell-rating-field">
+
+        <legend>
+          <span class="field-number">02</span>
+          How was your experience with us?
+        </legend>
+
+        <div class="farewell-rating-container">
+
+          <div class="farewell-stars" role="radiogroup" aria-label="Rate your experience">
+
+            <label class="farewell-star" data-star="1">
+              <input type="radio" name="rating" value="1" required />
+              <span aria-hidden="true">★</span>
+            </label>
+
+            <label class="farewell-star" data-star="2">
+              <input type="radio" name="rating" value="2" />
+              <span aria-hidden="true">★</span>
+            </label>
+
+            <label class="farewell-star" data-star="3">
+              <input type="radio" name="rating" value="3" />
+              <span aria-hidden="true">★</span>
+            </label>
+
+            <label class="farewell-star" data-star="4">
+              <input type="radio" name="rating" value="4" />
+              <span aria-hidden="true">★</span>
+            </label>
+
+            <label class="farewell-star" data-star="5">
+              <input type="radio" name="rating" value="5" />
+              <span aria-hidden="true">★</span>
+            </label>
+
+          </div>
+
+          <span class="farewell-rating-text" id="farewellRatingText" aria-live="polite">
+            Tap a star to rate us
+          </span>
+
+        </div>
+
+      </fieldset>
+
+
+      <!-- Final message -->
+      <div class="farewell-field">
+
+        <label for="farewellFinalMessage">
+          <span class="field-number">03</span>
+          Your final message
+        </label>
+
+        <textarea id="farewellFinalMessage" name="message" rows="5" maxlength="2000"
+          placeholder="A memory, a thought, a few kind words... We'd love to hear it." required></textarea>
+
+        <div class="farewell-message-note">
+          Write from the heart. We'll read every word. ♡
+        </div>
+        <p id="farewellFormError" class="farewell-form-error" role="alert" aria-live="polite" hidden>
+        </p>
+      </div>
+
+
+      <!-- Submit -->
+
+      <button type="submit" class="farewell-submit-button">
+        <span>Send your message</span>
+        <span class="farewell-submit-arrow">→</span>
+      </button>
+
+      <p class="farewell-form-footer">
+        Thank you for being a part of our story.
+      </p>
+
+    </form>
+
+
+    <!-- Thank-you screen -->
+    <div class="farewell-success" id="farewellSuccess" hidden>
+
+      <div class="farewell-success-heart">♡</div>
+
+      <span class="farewell-form-kicker">
+        A little piece of this journey
+      </span>
+
+      <h2>Thank you, truly.</h2>
+
+      <p>
+        Your words mean more than you know.
+        Whatever comes next, we'll carry these memories with us.
+      </p>
+
+      <button type="button" class="farewell-submit-button" id="farewellFinishButton">
+        Close with love ♡
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap');
+
+
+  /* =========================================
+   YOUR ORIGINAL ANNOUNCEMENT CSS
+========================================= */
+
+  /* Main wrapper */
+  .notebook-banner {
+    position: relative;
+    width: 100%;
+    min-height: 2%;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    background: transparent;
+  }
+
+  .notebook-svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  /* Paper strip */
+  .notebook-page {
+    position: fixed;
+    z-index: 9;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 60px;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    padding: 6px 20px 12px 22px;
+
+    clip-path: url(#realisticPageStrip);
+    overflow: hidden;
+
+    font-family: 'Caveat', 'Segoe Script', cursive;
+
+    background-color: #ecdcc3;
+    background-image:
+      repeating-linear-gradient(to bottom,
+        transparent 0px,
+        transparent 19px,
+        rgba(116, 88, 62, 0.24) 20px),
+      linear-gradient(to bottom,
+        rgba(74, 46, 24, 0.06) 0%,
+        transparent 16%,
+        transparent 74%,
+        rgba(62, 37, 18, 0.36) 100%),
+      linear-gradient(to right,
+        rgba(74, 46, 24, 0.14) 0%,
+        transparent 5%,
+        transparent 95%,
+        rgba(74, 46, 24, 0.16) 100%),
+      radial-gradient(ellipse at 50% 45%,
+        #f8ede0 0%,
+        #ebd7b9 64%,
+        #d5bc96 100%);
+
+    box-shadow: 0 5px 14px rgba(45, 27, 16, 0.12);
+  }
+
+  /* Paper texture */
+  .paper-grain-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    background: #d8c3a5;
+    filter: url(#realisticPaperGrain);
+    opacity: 0.62;
+    mix-blend-mode: multiply;
+
+    pointer-events: none;
+  }
+
+  .paper-deckle-rim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    box-shadow:
+      inset 0 -2px 0 rgba(255, 248, 236, 0.52),
+      inset 0 -14px 20px rgba(92, 61, 35, 0.18);
+
+    pointer-events: none;
+  }
+
+  /* Left tag */
+  .page-tag {
+    position: relative;
+    z-index: 3;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    padding-right: 16px;
+    border-right: 1px solid rgba(158, 45, 36, 0.28);
+  }
+
+  .doodle-heart {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    transform: rotate(-8deg);
+  }
+
+  .tag-circle {
+    display: inline-block;
+    position: relative;
+
+    padding: 2px 13px;
+
+    font-size: 18px;
+    font-weight: 700;
+    color: #231813;
+
+    border: 2px solid #9e2d24;
+    border-radius: 63% 37% 54% 46% / 45% 59% 41% 55%;
+
+    transform: rotate(-3.5deg);
+    white-space: nowrap;
+
+    box-shadow: inset 0 0 0 1px rgba(158, 45, 36, 0.14);
+  }
+
+  /* Scrolling viewport */
+  .page-marquee {
+    position: relative;
+    z-index: 3;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+
+    -webkit-mask-image: linear-gradient(to right,
+        transparent,
+        #000 2%,
+        #000 98%,
+        transparent);
+
+    mask-image: linear-gradient(to right,
+        transparent,
+        #000 2%,
+        #000 98%,
+        transparent);
+  }
+
+  /* Force continuous leftward movement */
+  .page-track {
+    display: flex !important;
+    align-items: center;
+    width: max-content !important;
+    flex: 0 0 auto;
+    will-change: transform;
+
+    animation: notebookTickerLeft 26s linear infinite !important;
+    animation-play-state: running !important;
+  }
+
+  .page-stream {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 10px;
+    padding-right: 64px;
+    white-space: nowrap;
+  }
+
+  /* Moves exactly one duplicated message group */
+  @keyframes notebookTickerLeft {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  /* Prevent other styles from stopping the ticker */
+  .notebook-page:hover .page-track {
+    animation-play-state: running !important;
+  }
+
+  /* Main and supporting text: exactly 1px apart */
+  .ink-main {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #211712;
+    letter-spacing: 0.15px;
+    text-shadow: 0 0.5px 0 rgba(255, 250, 240, 0.45);
+  }
+
+  .ink-goodbye {
+    position: relative;
+    color: #9e2d24;
+    font-weight: 700;
+    padding-right: 2px;
+  }
+
+  .ink-goodbye::after {
+    content: "";
+    position: absolute;
+
+    left: -2px;
+    right: -2px;
+    bottom: 1px;
+
+    height: 2.5px;
+    border-radius: 50%;
+
+    background: rgba(158, 45, 36, 0.72);
+    transform: rotate(-1.5deg);
+  }
+
+  .ink-sub {
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: #3d2f26;
+  }
+
+  .ink-highlight {
+    color: #9e2d24;
+    font-weight: 700;
+  }
+
+  .ink-divider {
+    color: rgba(74, 52, 36, 0.42);
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  /* CTA */
+  .page-cta {
+    position: relative;
+    z-index: 4;
+
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 4px 15px;
+
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #231813;
+    text-decoration: none;
+
+    border: 2px solid #9e2d24;
+    border-radius: 55% 45% 61% 39% / 47% 58% 42% 53%;
+
+    background: rgba(255, 249, 238, 0.42);
+    white-space: nowrap;
+
+    cursor: pointer;
+    font-family: 'Caveat', 'Segoe Script', cursive;
+
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .page-cta:hover {
+    background: #9e2d24;
+    color: #fff6ea;
+    transform: rotate(-1.5deg) scale(1.03);
+  }
+
+  .tag-circle:hover{
+     background: #9e2d24;
+    color: #fff6ea;
+    transform: rotate(-1.5deg) scale(1.03);
+  }
+
+  .cta-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .page-cta:hover .cta-arrow {
+    transform: translateX(3px);
+  }
+
+  /* Right-to-left continuous movement */
+  @keyframes notebookSlideLeft {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Pause while hovered */
+  .notebook-page:hover .page-track {
+    animation-play-state: paused;
+  }
+
+  /* Tablet */
+  @media (max-width: 900px) {
+    .notebook-page {
+      gap: 10px;
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .page-tag {
+      gap: 4px;
+      padding-right: 10px;
+    }
+
+    .tag-circle {
+      font-size: 16px;
+      padding: 2px 9px;
+    }
+
+    .doodle-heart {
+      width: 18px;
+      height: 18px;
+    }
+
+    .page-stream {
+      gap: 10px;
+      padding-right: 45px;
+    }
+
+    .ink-main {
+      font-size: 19px;
+    }
+
+    .ink-sub {
+      font-size: 18px;
+    }
+
+    .page-cta {
+      font-size: 15px;
+      padding: 4px 11px;
+    }
+  }
+
+  /* Mobile: keep the banner in one compact horizontal row */
+  @media (max-width: 600px) {
+
+    .notebook-banner,
+    .notebook-page {
+      min-height: 2%;
+    }
+
+    .notebook-page {
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: 5px 10px 11px;
+    }
+
+    .page-tag {
+      gap: 3px;
+      padding-right: 7px;
+    }
+
+    .doodle-heart {
+      width: 16px;
+      height: 16px;
+    }
+
+    .tag-circle {
+      font-size: 14px;
+      padding: 2px 7px;
+      border-width: 1.5px;
+    }
+
+    .page-marquee {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .page-stream {
+      gap: 9px;
+      padding-right: 35px;
+    }
+
+    .ink-main {
+      font-size: 18px;
+    }
+
+    .ink-sub {
+      font-size: 17px;
+    }
+
+    .ink-divider {
+      font-size: 15px;
+    }
+
+    .page-cta {
+      gap: 3px;
+      padding: 4px 8px;
+      font-size: 13px;
+      border-width: 1.5px;
+    }
+
+    .cta-arrow {
+      font-size: 13px;
+    }
+
+    .page-track {
+      animation-duration: 30s;
+    }
+  }
+
+
+  /* =========================================
+   NEW FORM POPUP STYLES
+   Scoped to avoid changing your page design
+========================================= */
+
+  .farewell-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+      opacity .3s ease,
+      visibility .3s ease;
+  }
+
+  .farewell-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .farewell-modal-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(31, 22, 18, .65);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+
+  .farewell-modal-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 5px 43px 15px;
+    box-sizing: border-box;
+
+    background-color: #f5e8d5;
+
+    background-image:
+      repeating-linear-gradient(to bottom,
+        transparent 0,
+        transparent 34px,
+        rgba(132, 103, 76, .14) 35px),
+      radial-gradient(ellipse at 50% 0%,
+        #fff9ed 0%,
+        #f4e5ce 70%,
+        #ead5b8 100%);
+
+    border: 1px solid rgba(126, 85, 55, .3);
+    border-radius: 4px;
+
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, .3),
+      0 5px 16px rgba(60, 37, 20, .12);
+
+    transform: translateY(24px) scale(.97);
+
+    transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .farewell-modal.is-open .farewell-modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  /* Red notebook margin line */
+  .farewell-modal-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 32px;
+    width: 1px;
+    background: rgba(158, 45, 36, .22);
+    pointer-events: none;
+  }
+
+  /* Top paper decoration */
+  .farewell-modal-card::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    width: 92px;
+    height: 14px;
+
+    background: rgba(183, 129, 85, .19);
+    transform: translateX(-50%) rotate(-2deg);
+    pointer-events: none;
+  }
+
+  .farewell-form-error {
+    margin: 0 0 14px;
+    padding: 11px 13px;
+
+    color: #85261f;
+    background: rgba(158, 45, 36, .08);
+
+    border-left: 3px solid #9e2d24;
+
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.farewell-form-error[hidden] {
+    display: none !important;
+}
+  /* Close button */
+  .farewell-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 17px;
+    z-index: 5;
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: 1px solid rgba(158, 45, 36, .28);
+    border-radius: 50%;
+
+    color: #923027;
+    background: rgba(255, 250, 241, .7);
+
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: all .2s ease;
+  }
+
+  .farewell-modal-close:hover {
+    color: #fff7ed;
+    background: #9e2d24;
+    transform: rotate(90deg);
+  }
+
+  /* Heading */
+  .farewell-paper-heart {
+    position: relative;
+    z-index: 1;
+
+    margin: 0 auto 3px;
+
+    text-align: center;
+    color: #9e2d24;
+
+    font-family: 'Caveat', cursive;
+    font-size: 38px;
+    line-height: 1;
+  }
+
+  .farewell-form-heading {
+    position: relative;
+    z-index: 1;
+
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  .farewell-form-kicker {
+    display: block;
+    margin-bottom: 4px;
+
+    color: #a24638;
+
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .farewell-form-heading h2,
+  .farewell-success h2 {
+    margin: 0 0 9px;
+
+    color: #33231b;
+
+    font-family: 'Caveat', cursive;
+    font-size: 39px;
+    font-weight: 700;
+    line-height: 1.08;
+  }
+
+  .farewell-form-heading p,
+  .farewell-success p {
+    max-width: 365px;
+    margin: 0 auto;
+
+    color: #756050;
+
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .farewell-heading-line {
+    width: 75px;
+    height: 2px;
+
+    margin: 17px auto 0;
+
+    background: #a34235;
+    border-radius: 50%;
+
+    transform: rotate(-1.5deg);
+  }
+
+
+  /* Form fields */
+  #farewellMessageForm {
+    position: relative;
+    z-index: 1;
+    font-family: Arial, sans-serif;
+  }
+
+  .farewell-field {
+    min-width: 0;
+    margin: 0 0 21px;
+    padding: 0;
+    border: 0;
+  }
+
+  .farewell-field>label,
+  .farewell-field legend {
+    display: block;
+
+    margin: 0 0 9px;
+    padding: 0;
+
+    color: #3c2b21;
+
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .field-number {
+    display: inline-block;
+    margin-right: 7px;
+
+    color: #a34638;
+
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  /* Name input and message textarea */
+  #farewellMessageForm input[type="text"],
+  #farewellMessageForm textarea {
+    display: block;
+    width: 100%;
+
+    box-sizing: border-box;
+    padding: 12px 14px;
+
+    color: #35271e;
+    background: rgba(255, 251, 244, .74);
+
+    border: 1px solid rgba(126, 85, 55, .3);
+    border-radius: 3px;
+
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+
+    outline: none;
+
+    transition:
+      border-color .2s ease,
+      box-shadow .2s ease,
+      background .2s ease;
+  }
+
+  #farewellMessageForm input[type="text"] {
+    height: 46px;
+  }
+
+  #farewellMessageForm textarea {
+    min-height: 115px;
+    resize: vertical;
+  }
+
+  #farewellMessageForm input:focus,
+  #farewellMessageForm textarea:focus {
+    border-color: #a24436;
+    background: #fffaf1;
+    box-shadow: 0 0 0 3px rgba(158, 45, 36, .09);
+  }
+
+  #farewellMessageForm input::placeholder,
+  #farewellMessageForm textarea::placeholder {
+    color: #ae9985;
+  }
+
+  /* Star rating */
+  .farewell-rating-container {
+    padding: 6px 0 0;
+  }
+
+  .farewell-stars {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .farewell-star {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+
+  .farewell-star input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  .farewell-star span {
+    display: inline-block;
+
+    color: #c9b9a2;
+
+    font-size: 34px;
+    line-height: 1;
+
+    transition:
+      color .16s ease,
+      transform .16s ease;
+  }
+
+  .farewell-star:hover span {
+    transform: scale(1.15);
+  }
+
+  .farewell-star.is-active span,
+  .farewell-star.is-preview span {
+    color: #b45b32;
+  }
+
+  .farewell-star input:focus-visible+span {
+    outline: 2px solid #9e2d24;
+    outline-offset: 3px;
+  }
+
+  .farewell-rating-text {
+    display: block;
+    min-height: 17px;
+    margin-top: 7px;
+
+    color: #907966;
+
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+  }
+
+  /* Message hint */
+  .farewell-message-note {
+    margin-top: 6px;
+
+    color: #937a65;
+
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+  }
+
+
+  /* Submit button */
+  .farewell-submit-button {
+    width: 100%;
+    min-height: 49px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 5px;
+    padding: 11px 18px;
+
+    color: #fff7ed;
+    background: #9e2d24;
+
+    border: 1px solid #86261f;
+    border-radius: 3px;
+
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+      background .2s ease,
+      transform .2s ease,
+      box-shadow .2s ease;
+  }
+
+  .farewell-submit-button:hover {
+    background: #81251e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(116, 40, 29, .17);
+  }
+
+  .farewell-submit-button:focus-visible {
+    outline: 3px solid rgba(158, 45, 36, .3);
+    outline-offset: 3px;
+  }
+
+  .farewell-submit-button:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+  }
+
+  .farewell-submit-arrow {
+    transition: transform .2s ease;
+  }
+
+  .farewell-submit-button:hover .farewell-submit-arrow {
+    transform: translateX(4px);
+  }
+
+  .farewell-form-footer {
+    margin: 14px 0 0;
+
+    color: #947d68;
+    text-align: center;
+
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+  }
+
+  /* Success screen */
+  .farewell-success {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 16px 0 8px;
+  }
+
+  .farewell-success[hidden] {
+    display: none !important;
+  }
+
+  .farewell-success-heart {
+    margin-bottom: 12px;
+    color: #a13e31;
+    font-family: 'Caveat', cursive;
+    font-size: 69px;
+    line-height: 1;
+  }
+
+  .farewell-success h2 {
+    font-size: 42px;
+  }
+
+  .farewell-success p {
+    margin-bottom: 25px;
+  }
+
+  .farewell-modal [hidden] {
+    display: none !important;
+  }
+
+  /* Scrollbar */
+  .farewell-modal-card::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .farewell-modal-card::-webkit-scrollbar-thumb {
+    background: rgba(158, 45, 36, .3);
+    border-radius: 10px;
+  }
+
+  /* Mobile form */
+  @media (max-width: 600px) {
+    .farewell-modal {
+      padding: 13px;
+    }
+
+    .farewell-modal-card {
+      max-width: 460px;
+      max-height: 91vh;
+      padding: 34px 25px 23px;
+    }
+
+    .farewell-modal-card::before {
+      left: 17px;
+    }
+
+    .farewell-form-heading h2 {
+      font-size: 34px;
+    }
+
+    .farewell-form-heading p {
+      font-size: 12px;
+    }
+
+    .farewell-star span {
+      font-size: 31px;
+    }
+
+    .farewell-field {
+      margin-bottom: 17px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .farewell-modal,
+    .farewell-modal-card,
+    .farewell-star span {
+      transition: none;
+    }
+  }
+</style>
+
+
+<!-- =========================================
+     FORM FUNCTIONALITY
+========================================= -->
+
+<script>
+  (function () {
+
+    const modal = document.getElementById('farewellMessageModal');
+    const openButton = document.getElementById('openMessageForm');
+    const closeButtons = document.querySelectorAll('[data-close-modal]');
+    const form = document.getElementById('farewellMessageForm');
+    const successScreen = document.getElementById('farewellSuccess');
+    const finishButton = document.getElementById('farewellFinishButton');
+
+    const ratingText = document.getElementById('farewellRatingText');
+    const starLabels = document.querySelectorAll('.farewell-star');
+    const ratingInputs = document.querySelectorAll(
+      '#farewellMessageForm input[name="rating"]'
+    );
+
+    if (!modal || !openButton || !form) return;
+
+    let previousFocus = null;
+
+    const ratingMessages = {
+      1: "Thank you for being honest with us.",
+      2: "We appreciate you sharing this.",
+      3: "Thank you for being part of our journey.",
+      4: "We're so glad you enjoyed it!",
+      5: "That means the world to us! ♡"
+    };
+
+
+    /* Open popup */
+    function openModal(event) {
+      if (event) event.preventDefault();
+
+      previousFocus = document.activeElement;
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+
+      document.body.style.overflow = 'hidden';
+
+      window.setTimeout(function () {
+        const nameField = document.getElementById('farewellName');
+        if (nameField) nameField.focus();
+      }, 250);
+    }
+
+
+    /* Close popup */
+    function closeModal() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+
+      document.body.style.overflow = '';
+
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+    }
+
+
+    openButton.addEventListener('click', openModal);
+
+    closeButtons.forEach(function (button) {
+      button.addEventListener('click', closeModal);
+    });
+
+
+    /* Escape key closes the popup */
+    document.addEventListener('keydown', function (event) {
+      if (
+        event.key === 'Escape' &&
+        modal.classList.contains('is-open')
+      ) {
+        closeModal();
+      }
+    });
+
+
+    /* Star rating interaction */
+    function paintStars(rating, preview) {
+      starLabels.forEach(function (label) {
+        const value = Number(label.dataset.star);
+
+        label.classList.remove('is-active', 'is-preview');
+
+        if (value <= rating) {
+          label.classList.add(preview ? 'is-preview' : 'is-active');
+        }
+      });
+    }
+
+
+    ratingInputs.forEach(function (input) {
+
+      input.addEventListener('change', function () {
+        const rating = Number(this.value);
+
+        paintStars(rating, false);
+        ratingText.textContent = ratingMessages[rating];
+      });
+
+    });
+
+
+    starLabels.forEach(function (label) {
+
+      label.addEventListener('mouseenter', function () {
+        const rating = Number(this.dataset.star);
+        paintStars(rating, true);
+      });
+
+      label.addEventListener('mouseleave', function () {
+        const selected = form.querySelector(
+          'input[name="rating"]:checked'
+        );
+
+        paintStars(selected ? Number(selected.value) : 0, false);
+      });
+
+    });
+
+
+    /* Submit the form */
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      if (!form.reportValidity()) return;
+
+      const submitButton = form.querySelector('.farewell-submit-button');
+      const buttonText = submitButton.querySelector('span');
+
+      const originalText = buttonText.textContent;
+
+      const errorBox = document.getElementById('farewellFormError');
+
+      try {
+
+        submitButton.disabled = true;
+        buttonText.textContent = 'Sending...';
+
+        if (errorBox) {
+          errorBox.hidden = true;
+        }
+
+        const formData = new FormData(form);
+
+        const response = await fetch(form.dataset.submitUrl, {
+          method: 'POST',
+
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          },
+
+          body: formData,
+          credentials: 'same-origin'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || 'Could not submit your message.'
+          );
+        }
+
+        // Django successfully saved the message.
+        form.hidden = true;
+
+        document.getElementById('farewellSuccess').hidden = false;
+
+      } catch (error) {
+
+        console.error('Farewell submission error:', error);
+
+        if (errorBox) {
+          errorBox.textContent = error.message;
+          errorBox.hidden = false;
+        } else {
+          alert(error.message);
+        }
+
+      } finally {
+
+        submitButton.disabled = false;
+        buttonText.textContent = originalText;
+
+      }
+    });
+
+
+    /* Finish and reset */
+    finishButton.addEventListener('click', function () {
+
+      form.reset();
+
+      starLabels.forEach(function (label) {
+        label.classList.remove('is-active', 'is-preview');
+      });
+
+      ratingText.textContent = 'Tap a star to rate us';
+
+      form.hidden = false;
+      successScreen.hidden = true;
+
+      closeModal();
+
+    });
+
+  })();
+</script>
